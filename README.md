@@ -10,6 +10,10 @@ Sign in to GitHub, then create or resume the Codespace. The academy's web server
 
 GitHub Codespaces includes monthly usage; extra usage can incur charges if enabled. Stop the Codespace when you finish and sign out of GitHub on a shared computer. This setup has not yet been launched or tested on your account.
 
+## Hands-on mini-labs
+
+- [Termux: understand how phishing works](labs/termux-web-safety.md) — concise Android walkthrough with a harmless local web server and simulated incident evidence, based on the linked video.
+
 ## Save and resume
 
 The desktop already auto-saves progress in your browser's local storage when available. On a shared library computer, use the built-in **Save & Library** export or progress code before leaving. Import it on your next device. The investigation workspace includes its own export/import controls. Browser storage is local, not a cross-device cloud sync, and may be cleared on public computers.
