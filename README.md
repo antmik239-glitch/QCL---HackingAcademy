@@ -1,7 +1,13 @@
 # QCL Hacking Academy
 
-Original Muse-generated QCL desktop with the revised four difficulty levels. No new labs or desktop redesign. The HTML is bundled unchanged as the Android asset.
+The original Muse virtual desktop, with the revised difficulty levels. No APK is required. No new labs or interface redesign.
 
-The Android shell runs the embedded simulated desktop offline and enables local WebView storage. It has no Internet permission. External navigation and network loads are disabled; the embedded desktop is intended for simulated/authorized training. Remote font links may use local fallback fonts. Android behavior is not yet verified.
+## Open in Chrome
 
-The included GitHub Actions workflow assembles a debug APK and stores it as a private repository workflow artifact when run in a private GitHub repository. A signed release and device test have not yet been performed.
+From this private repository, open `QCL Hacking Academy.html` and select **Download raw file**. Open the downloaded HTML file in Chrome. Keep this file in the same location on each device.
+
+## Save and resume
+
+The desktop already auto-saves progress in your browser's local storage when available. On a shared library computer, use the built-in **Save & Library** export or progress code before leaving. Import it on your next device. The investigation workspace includes its own export/import controls. Browser storage is local, not a cross-device cloud sync, and may be cleared on public computers.
+
+This is a simulated training environment for authorized ethical hacking practice. Bounty values are simulated; real-world payouts are not guaranteed.
