@@ -13,6 +13,16 @@ python --version
 ```
 **Logic:** Termux gives your phone a command line. Python can run a small web server. In the video the presenter installs several dependencies; you only need Python here.
 
+**What the software looks like (illustrative Termux terminal):**
+```text
+Welcome to Termux!
+$ python --version
+Python 3.x.x
+$
+```
+
+The video also mentions Git (downloads source code), Bash (runs shell scripts), and PHP (runs server-side code). You do not need them for this local exercise.
+
 ## 2. Create a harmless demo page
 ```sh
 mkdir -p ~/qcl-web-lab
@@ -28,10 +38,55 @@ python -m http.server 8000 --bind 127.0.0.1
 ```
 **Logic:** A web server waits for browser requests. Binding to the loopback address keeps this demonstration accessible only on your phone. Leave Termux running.
 
+The key parts of this command:
+- `python -m http.server`: run Python's built-in web server.
+- `8000`: the port number, like a specific door to the server.
+- `--bind 127.0.0.1`: restrict access to your own device.
+
 ## 4. Visit the page and observe
 Open your Android browser and enter `http://127.0.0.1:8000/`. Then switch back to Termux.
 
 **Checkpoint:** The terminal should show a request similar to `GET / HTTP/1.1` with status `200`. A page request is visible to the server operator; this demo logs no credentials. A genuine login should send data only to the correct, trusted service.
+
+**What you see in the browser (illustrative):**
+```text
+┌────────────────────────────────┐
+│  http://127.0.0.1:8000/         │
+├────────────────────────────────┤
+│ QCL local training page        │
+│ No login or personal data      │
+│ required.                      │
+└────────────────────────────────┘
+```
+
+**What you see in Termux (illustrative):**
+```text
+Serving HTTP on 127.0.0.1 port 8000 ...
+127.0.0.1 - - [...] "GET / HTTP/1.1" 200 -
+```
+
+**Script that matters — inspect a real local request.** Keep the server running; open a second Termux session. Paste:
+```sh
+python - <<'PY'
+from urllib.request import urlopen
+
+# Ask the local server for its demo page.
+with urlopen("http://127.0.0.1:8000/") as response:
+    print("URL:", response.geturl())
+    print("Status:", response.status)
+    print("Content type:", response.headers.get("Content-Type"))
+    print("Body:", response.read().decode())
+PY
+```
+Expected output:
+```text
+URL: http://127.0.0.1:8000/
+Status: 200
+Content type: text/html
+Body: <h1>QCL local training page</h1><p>No login or personal data required.</p>
+```
+
+This script plays the role of your browser: it sends a request and reads the reply. The server terminal records another GET request. **That's the connection you need to understand:** client → HTTP request → server → HTTP response. Nothing confidential is collected or transmitted.
 
 ## 5. Understand the phishing sequence
 The video's demonstration uses a deceptive page, a visitor request, a credential submission, and a redirect to the genuine service. A redirect can make the experience appear normal even after exposure. Seeing a polished page or a familiar destination afterward is not proof of trust.
