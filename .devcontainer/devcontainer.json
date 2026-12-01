@@ -1,0 +1,17 @@
+{
+  "name": "QCL Hacking Academy (private browser)",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "forwardPorts": [
+    8000
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "QCL Hacking Academy (private)",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  },
+  "postStartCommand": "bash -lc 'mkdir -p /tmp/qcl-academy-web && ln -sf \"$PWD/index.html\" /tmp/qcl-academy-web/index.html && (curl -fsS http://127.0.0.1:8000/ >/dev/null 2>&1 || (nohup python3 -m http.server 8000 --bind 0.0.0.0 --directory /tmp/qcl-academy-web >/tmp/qcl-academy-http.log 2>&1 &))'"
+}
