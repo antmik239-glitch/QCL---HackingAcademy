@@ -1,10 +1,14 @@
 # QCL Hacking Academy
 
-The original Muse virtual desktop, with the revised difficulty levels. No APK is required. No new labs or interface redesign.
+The original Muse virtual desktop, with revised difficulty levels and optional educational video lessons. The current website source is `index.html`. No APK is required.
 
-## Open in Chrome
+## Open privately in the browser — no download
 
-From this private repository, open `QCL Hacking Academy.html` and select **Download raw file**. Open the downloaded HTML file in Chrome. Keep this file in the same location on each device.
+[Open or resume QCL Hacking Academy in GitHub Codespaces](https://codespaces.new/antmik239-glitch/QCL---HackingAcademy?quickstart=1)
+
+Sign in to GitHub, then create or resume the Codespace. The academy's web server is configured to start automatically. If the academy does not open automatically, go to **Ports**, check that port **8000** is **Private**, and choose **Open in Browser**. Keep the port private. This works when the Codespace is running, not as an always-on GitHub Pages URL.
+
+GitHub Codespaces includes monthly usage; extra usage can incur charges if enabled. Stop the Codespace when you finish and sign out of GitHub on a shared computer. This setup has not yet been launched or tested on your account.
 
 ## Save and resume
 
