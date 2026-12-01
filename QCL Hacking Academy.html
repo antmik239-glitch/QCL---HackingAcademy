@@ -5252,11 +5252,37 @@ const box=section("Investigation "+String(id).padStart(2,"0")+" — "+name);
 box.append(label(brief),label("Scope: local fictional fixtures only. Read-only evidence exercise. No live requests."));
 const scope=el("input",undefined,{type:"checkbox"});const sl=el("label");sl.append(scope,document.createTextNode(" I confirm I will test only the synthetic lab fixtures."));box.append(sl);
 const mode=el("select",undefined,{"aria-label":"Investigation difficulty"});["Easy","Medium","Hard","Professional"].forEach(x=>mode.append(el("option",x,{value:x})));mode.value=initTier||"Easy";
-const status=el("p"), hint=el("div"), history=el("pre","No requests recorded.");history.style.cssText="white-space:pre-wrap;word-break:break-word;background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;max-height:250px;overflow:auto";
+const status=el("p"), hint=el("div"), history=el("pre","No requests recorded.");
+const hintRating=el("p",undefined,{"aria-live":"polite"});
+const nextHint=el("p","",{"aria-live":"polite"});
+const hintUse=()=>Number.isSafeInteger(rec.hintsUsed)&&rec.hintsUsed>=0?rec.hintsUsed:0;
+const independence=()=>Math.max(0,100-5*Math.max(0,hintUse()-2));
+function hintForCurrentStep(){
+ const last=rec.log[rec.log.length-1];
+ const code=last&&last.text.match(/HTTP\/1\.1 (\d{3}) /);
+ const resultNote=code?(code[1].startsWith("2")?" Your last response was successful; that alone does not establish authorization. Compare the data and identity.":" Your last response was non-successful; distinguish a permission check from a validation or other error."): "";
+ const direct=mode.value==="Easy";
+ const missing=required().find(k=>!steps[k]);
+ if(!scope.checked)return "Confirm the scope first. Only the fictional fixtures are authorized here.";
+ if(missing==="baseline")return direct?"Capture the baseline and record the expected result for the normal, authorized actor.":"Establish what normal, authorized behavior looks like before testing a boundary.";
+ if(missing==="control")return (direct?"Compare the control. Note how a permitted or denied reference should behave.":"Find a reference response you can compare with the normal result.")+resultNote;
+ if(missing==="test")return (direct?"Investigate the boundary. Compare the actor, input and response with your baseline and control.":"Identify the trust boundary and change only the relevant condition. Compare the returned data.")+resultNote;
+ if(missing==="repeat")return "Repeat the same comparison to establish whether the behavior is reproducible."+resultNote;
+ if(missing==="independent")return "Consider another explanation for the observed response. Collect an independent comparison and note its limitations."+resultNote;
+ if(guess.selectedIndex===0)return "Compare your evidence: did the system violate its expected security boundary, or did it enforce it? Pick the supported classification, not the most dramatic outcome."+resultNote;
+ return "Review the expected and observed behavior, evidence, minimum demonstrated impact, and mitigation in your report. Include any uncertainty"+(mode.value==="Professional"?" and a competing hypothesis.":" before evaluating it.");
+}
+const hintButton=btn("❓ Hint",()=>{
+ if(state.solved[id+":"+mode.value]&&rec.passed===true){nextHint.textContent="This attempt is complete. Start a new case to practice again.";return;}
+ rec.hintsUsed=hintUse()+1;store();update();syncProgress();
+ nextHint.textContent=hintForCurrentStep();
+});
+hintButton.setAttribute("aria-label","Request a hint for the current investigation step");history.style.cssText="white-space:pre-wrap;word-break:break-word;background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;max-height:250px;overflow:auto";
 const guess=el("select",undefined,{"aria-label":"Finding classification"});["Select classification","Finding confirmed","No finding"].forEach(x=>guess.append(el("option",x,{value:x})));
 const report=el("textarea",undefined,{rows:"8",placeholder:"Scope; prerequisites; expected behavior; observed behavior; request/response evidence; impact; remediation; limitations","aria-label":"Investigation report"});report.style.cssText="width:100%;box-sizing:border-box;display:block";
-let rec,steps={};const required=()=>mode.value==="Professional"?["baseline","control","test","repeat","independent"]:["baseline","control","test","repeat"];function fresh(force){const k=id+":"+mode.value; if(force||!state.active[k])state.active[k]={weak:mode.value==="Easy"?true:Math.random()<.55,log:[],seq:Math.floor(10000+Math.random()*89999)};rec=state.active[k];steps={};rec.log.forEach(x=>steps[x.kind]=true);history.textContent=rec.log.length?rec.log.map(x=>x.text).join("\n\n"):"No requests recorded.";store();update();}
-function update(){status.textContent="Tier: "+mode.value+" • requests collected: "+rec.log.length+" • evidence controls: "+required().filter(k=>steps[k]).length+"/"+required().length;
+let rec,steps={};const required=()=>mode.value==="Professional"?["baseline","control","test","repeat","independent"]:["baseline","control","test","repeat"];function fresh(force){const k=id+":"+mode.value; if(force||!state.active[k])state.active[k]={weak:mode.value==="Easy"?true:Math.random()<.55,log:[],seq:Math.floor(10000+Math.random()*89999),hintsUsed:0};rec=state.active[k];nextHint.textContent="";steps={};rec.log.forEach(x=>steps[x.kind]=true);history.textContent=rec.log.length?rec.log.map(x=>x.text).join("\n\n"):"No requests recorded.";store();update();syncProgress();}
+function update(){hintRating.textContent="Independence: "+independence()+"% • hints used: "+hintUse()+" (first 2 free; then −5 points each).";
+status.textContent="Tier: "+mode.value+" • requests collected: "+rec.log.length+" • evidence controls: "+required().filter(k=>steps[k]).length+"/"+required().length;
 hint.replaceChildren();
 if(mode.value==="Easy"){hint.append(el("b","Tutorial — observe before concluding"),label(topic+": "+idea),label("1. Capture the baseline: establish the normal, authorized result."),label("2. Compare the control: understand what a reference response looks like."),label("3. Investigate the boundary: compare the allowed and test responses. Identify the actor, requested resource, status and returned data."),label("4. Repeat the observation. Explain whether behavior is consistent, and whether the evidence proves a security issue."),label("5. Classify the finding and write your own report with expected behavior, actual behavior, evidence, impact and remediation. A secure case is a valid result."));}
 else if(mode.value==="Medium"){hint.append(el("b","Directional hint"),label(topic+": identify which trust boundary or application assumption deserves examination. Compare normal behavior with a carefully chosen test."));}
@@ -5271,12 +5297,12 @@ const query=method==="GET"?"?"+new URLSearchParams(request):"";
 const raw=method==="GET"?"":"\nContent-Type: application/json\n\n"+JSON.stringify(request);
 const extra=id===16?"\nX-Cache: "+(kind==="test"||kind==="repeat"?"HIT":"MISS")+"\nVary: "+(rec.weak&&bodyIndex===5?"Accept-Encoding":"Cookie"):"";
 const req=method+" "+path+query+" HTTP/1.1\nHost: qcl-"+id+".test\nX-Lab-Case: "+rec.seq+"\nAccept: application/json"+raw+"\n\nHTTP/1.1 "+code+" "+statuses[code]+"\nContent-Type: application/json\nX-Request-ID: lab-"+rec.seq+"-"+(rec.log.length+1)+extra+"\n\n"+JSON.stringify(body,null,2);
-rec.log.push({kind,text:req});steps[kind]=true;history.textContent=rec.log.map(x=>x.text).join("\n\n");store();update();}
+rec.log.push({kind,text:req});nextHint.textContent="";steps[kind]=true;history.textContent=rec.log.map(x=>x.text).join("\n\n");store();update();syncProgress();}
 mode.addEventListener("change",()=>fresh(false));
 box.append(label("Difficulty"),mode,status,hint);
 const controls=el("div");controls.style.cssText="display:flex;flex-wrap:wrap;gap:5px";
 [["Capture baseline","baseline"],["Compare control","control"],["Investigate boundary","test"],["Repeat investigation","repeat"]].forEach(x=>controls.append(btn(x[0],()=>run(x[1]))));
-const independent=btn("Collect independent repeat",()=>run("independent"));controls.append(independent);controls.append(btn("New randomized case",()=>{fresh(true);guess.selectedIndex=0;report.value="";}));box.append(controls,history,label("Classify based on evidence, not the status alone."),guess,label("Write a triage-ready report in your own words. A secure case must state no finding rather than invent impact."),report);
+const independent=btn("Collect independent repeat",()=>run("independent"));controls.append(independent);controls.append(btn("New randomized case",()=>{fresh(true);guess.selectedIndex=0;report.value="";}));box.append(controls,history,hintButton,hintRating,nextHint,label("Classify based on evidence, not the status alone."),guess,label("Write a triage-ready report in your own words. A secure case must state no finding rather than invent impact."),report);
 const feedback=el("p");box.append(btn("Evaluate evidence",()=>{const missing=required().filter(x=>!steps[x]);
 if(!scope.checked){feedback.textContent="Authorization confirmation is required.";return;}
 if(missing.length){feedback.textContent="Incomplete experiment: collect the required comparisons before making a conclusion.";return;}
@@ -5287,12 +5313,16 @@ const fields=[/scope|permit|authoriz/i,/expect/i,/observ|actual|response/i,/impa
 const score=fields.filter(r=>r.test(report.value)).length;
 if(mode.value==="Professional"&&(words<70||!/(alternative|hypothesis|explanation|control)/i.test(report.value)||!/(limit|uncertain|not demonstrated|cannot confirm)/i.test(report.value))){feedback.textContent="Professional assessment: explain a competing hypothesis and the limits of your evidence in a report of at least 70 words. This tests completeness, not factual truth.";return;}
 if(words<35||score<6){feedback.textContent="Evidence classification is correct. Flesh out your report: scope, expectations, observations, HTTP evidence, impact or lack of it, and maintenance/remediation. This is a checklist, not a truth detector.";return;}
-state.solved[id+":"+mode.value]=true;store();feedback.textContent="Investigation passed: classification matches the recorded fixture, controls collected, report fields present. Human verification of your report is still required. "+(rec.weak?"Document the minimum demonstrated impact.":"Correctly closed as no finding.");syncProgress();}),feedback,label("Authorized practice bridge: "+bridge+" A simulated pass does not guarantee any real bounty."));
+state.solved[id+":"+mode.value]=true;rec.passed=true;store();feedback.textContent="Investigation passed: classification matches the recorded fixture, controls collected, report fields present. Human verification of your report is still required. "+(rec.weak?"Document the minimum demonstrated impact.":"Correctly closed as no finding.");syncProgress();}),feedback,label("Authorized practice bridge: "+bridge+" A simulated pass does not guarantee any real bounty."));
 host.append(box);fresh(false);
 return box;
 };
 let summary=null;
-function syncProgress(){if(summary)summary.textContent="Investigations passed: "+Object.keys(state.solved).length+" tier completions • study days logged: "+Object.keys(state.days).length+"/30.";}
+function syncProgress(){if(summary){
+ const attempts=Object.values(state.active).filter(r=>r&&(r.log&&r.log.length>0||r.hintsUsed>0));
+ const rating=attempts.length?Math.round(attempts.reduce((sum,r)=>sum+Math.max(0,100-5*Math.max(0,(Number.isSafeInteger(r.hintsUsed)&&r.hintsUsed>=0?r.hintsUsed:0)-2)),0)/attempts.length):100;
+ summary.textContent="Investigations passed: "+Object.keys(state.solved).length+" tier completions • study days logged: "+Object.keys(state.days).length+"/30. • independence: "+rating+"% across attempted tiers.";
+}}
 const guide=document.querySelector("#win-guide .wx-body");
 if(guide){
 const course=section("30-day operator training • QCL Hacking");
