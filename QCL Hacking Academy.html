@@ -5321,7 +5321,9 @@ let summary=null;
 function syncProgress(){if(summary){
  const attempts=Object.values(state.active).filter(r=>r&&(r.log&&r.log.length>0||r.hintsUsed>0));
  const rating=attempts.length?Math.round(attempts.reduce((sum,r)=>sum+Math.max(0,100-5*Math.max(0,(Number.isSafeInteger(r.hintsUsed)&&r.hintsUsed>=0?r.hintsUsed:0)-2)),0)/attempts.length):100;
- summary.textContent="Investigations passed: "+Object.keys(state.solved).length+" tier completions • study days logged: "+Object.keys(state.days).length+"/30. • independence: "+rating+"% across attempted tiers.";
+ const pageAttempts=Object.values(state.pageHints||{}).filter(r=>r&&((r.used||0)>0||(r.actions||[]).length>0));
+ const pageRating=pageAttempts.length?Math.round(pageAttempts.reduce((sum,r)=>sum+Math.max(0,100-5*Math.max(0,(r.used||0)-2)),0)/pageAttempts.length):100;
+ summary.textContent="Investigations passed: "+Object.keys(state.solved).length+" tier completions • study days logged: "+Object.keys(state.days).length+"/30. • independence: "+rating+"% across attempted investigation tiers • company-page independence: "+pageRating+"%.";
 }}
 const guide=document.querySelector("#win-guide .wx-body");
 if(guide){
@@ -5358,6 +5360,65 @@ group.addEventListener("click",e=>{if(e.target.closest("[data-tier]")&&details.o
 });
 const lab0=document.querySelector("#labpanel-0 .pane");if(lab0){const d=el("details");d.append(el("summary","Expanded recon investigation (four tiers)"));const m=el("div");d.append(m);d.addEventListener("toggle",()=>{if(d.open&&!m.firstChild)mkCase(C[0],m,"Easy");});lab0.append(d);}
 const progress=document.querySelector("#win-progress .wx-body");if(progress){const note=el("p","30-day course and twenty investigation cases: open Start Here. Original progress, points and save remain unchanged; investigation progress is tracked separately.");note.style.color="#cbd5e1";progress.append(note);}
+
+// Contextual help on the original simulated company pages.
+const pagePlans={
+  1:{site:"vault",actions:["[data-vwallet]","[data-vwallet]"],first:"Establish the authorized wallet baseline. Record the owner and response.",after:["Compare the ownership shown by the browser with the signed-in identity. Change only one relevant input in the local fixture.","Compare the response against your baseline. Record the minimum evidence of the authorization decision."]},
+  2:{site:"health",actions:["#ncSend","#ncSend"],first:"Examine the current session and the server's expected role. Record the normal result.",after:["Compare the server decision with the original session. Which part of the identity proof must the service verify?","Repeat the comparison and describe the expected role check in your report."]},
+  3:{site:"cloud",actions:["#cbFetch","#cbFetch"],first:"Establish how the import feature handles a permitted public resource.",after:["Read the response and identify which boundary the service is enforcing. Compare one controlled input in the fictional lab.","Review repeated results, distinguish server reachability from authorization, and document only what the evidence demonstrates."]},
+  4:{site:"shop",actions:["#snPost","#snView"],first:"Observe how ordinary review input is displayed before evaluating the handling of untrusted text.",after:["Compare the stored input with what the next simulated visitor sees. Does the output remain data?","Document expected encoding versus observed behavior, using the local result as evidence."]},
+  5:{site:"ride",actions:["#srGrep","#srProve"],first:"Identify which configuration values should and should not be visible in a client application.",after:["Determine whether the observed value grants access in the synthetic fixture or is merely an identifier.","Document the minimum demonstrated exposure and how configuration should be protected."]},
+  6:{site:"bank",actions:["#mbSend","#mbSend"],first:"Record the normal transfer behavior and the invariant the service must preserve.",after:["Compare the returned balance and transfer status against that invariant. Change one condition at a time in the lab.","Repeat the comparison and describe the expected server-side validation."]},
+  7:{site:"hotel",actions:["#hsLookup","#hsLookup"],first:"Record an authorized booking result and identify the owner.",after:["Compare the returned ownership and access decision with a controlled reference.","Document the access boundary, what changed, and the minimum demonstrated impact."]},
+  8:{site:"shop",actions:["#snSqlGo","#snSqlGo"],first:"Record the ordinary search request and its expected result.",after:["Compare the search response with the baseline. Distinguish parsing errors from changes in query behavior.","Repeat your controlled comparison; describe the evidence and expected parameter handling."]},
+  9:{site:"nexus",actions:["#nxRebind","#nxTools","#nxCreds"],first:"Identify the trusted caller and expected tool permission boundary in this fictional service.",after:["Check which capabilities are exposed and what authorization is expected.","Compare the tool's response with its intended permissions. Use only synthetic data.","Document the minimum evidence of the authorization decision and proposed mitigation."]},
+  10:{site:"mailforge",actions:["#mfGo","#mfGo"],first:"Record an ordinary preview and establish how text is expected to render.",after:["Compare the result with the original text. Does the service treat the input as data or interpret it?","Confirm the behavior and document the difference between expected and observed rendering."]},
+  11:{site:"pulse",actions:["#pfGo","#pfGo"],first:"Establish the normal authorized profile response.",after:["Compare field-level permissions and the identity associated with the returned data.","Record the smallest reproducible access-control result and the required permission check."]},
+  12:{site:"signet",actions:["#sgSignup","#sgSend"],first:"Establish the expected identity-provider and domain trust rules.",after:["Determine which checks a valid identity assertion must satisfy. Compare the lab's observed trust decision.","Document the expected verification and the observed result."]},
+  13:{site:"passnest",actions:["#pnLogin","#pnResetGo"],first:"Observe the expected login and recovery decision with normal inputs.",after:["Compare how the simulated service handles input type and validation.","Document what the service accepted or rejected and which validation should occur."]},
+  14:{site:"summit",actions:["#saEnumPage","#saDnsPage","#saClaimPage"],first:"Review the permitted synthetic assets and inventory the resource references.",after:["Compare the recorded resource references and their ownership state.","Check whether the observed resource mapping satisfies the lab's expected ownership boundary.","Record your evidence and the appropriate remediation."]}
+};
+if(!state.pageHints||typeof state.pageHints!=="object")state.pageHints={};
+function pageHintRecord(id,tier){if(!state.pageHints||typeof state.pageHints!=="object")state.pageHints={};const key=id+":"+tier;return state.pageHints[key]||(state.pageHints[key]={used:0,actions:[],baseline:false,other:false});}
+function pageHintScore(r){return Math.max(0,100-5*Math.max(0,(r.used||0)-2));}
+Object.keys(pagePlans).forEach(id=>{
+ const plan=pagePlans[id],page=document.querySelector("#epage-"+plan.site);
+ if(!page)return;
+ const group=page.querySelector('[data-tier-btns="'+id+'"]');
+ const tier=()=>{const b=group&&group.querySelector("[data-tier].on");return b?b.getAttribute("data-tier"):"Easy";};
+ const top=el("div",undefined,{"data-qcl-page-hint":id});
+ top.style.cssText="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px;color:#334155;font-size:12px";
+ const score=el("span"),out=el("p","",{"aria-live":"polite"});out.style.cssText="margin:0;flex-basis:100%;line-height:1.4";
+ const refresh=()=>{const r=pageHintRecord(id,tier());score.textContent="Independence: "+pageHintScore(r)+"% · "+(r.used||0)+" hints (first 2 free)";};
+ const help=btn(plan.site==="shop"?"❓ Hint · Lab "+id:"❓ Hint",()=>{
+   const r=pageHintRecord(id,tier());r.used=(r.used||0)+1;store();refresh();syncProgress();
+   if(id==="1"){
+     if(!r.baseline)out.textContent=plan.first;
+     else if(!r.other)out.textContent=plan.after[0];
+     else out.textContent=plan.after[1];
+   }else{
+     const n=Math.min(r.actions.length,plan.after.length);
+     out.textContent=n===0?plan.first:plan.after[n-1];
+   }
+ });
+ help.setAttribute("aria-label","Hint for lab "+id+" on "+plan.site);
+ top.append(help,score,out);
+ const heading=page.querySelector("h4");
+ if(heading)heading.insertAdjacentElement("afterend",top);else page.prepend(top);
+ refresh();
+ if(group)group.addEventListener("click",()=>setTimeout(()=>{out.textContent="";refresh();},0));
+ page.addEventListener("click",e=>{
+   const target=e.target.closest("button");if(!target||!plan.actions.some(sel=>target.matches(sel)))return;
+   const r=pageHintRecord(id,tier());
+   if(id==="1"){if(target.getAttribute("data-vwallet")==="W-1001")r.baseline=true;else r.other=true;}
+   const selector=plan.actions.find(sel=>target.matches(sel));
+   if(plan.actions.includes(selector)){
+     if(r.actions.length<plan.after.length&&target.matches(plan.actions[r.actions.length]))r.actions.push(selector);
+     store();out.textContent="";refresh();syncProgress();
+   }
+ });
+});
+
 window.__qclInvestigationData={cases:C.length,days:D.length};
 })();
 
