@@ -40,3 +40,26 @@ document.querySelectorAll("[data-tier-btns]").forEach(g=>mount(g.parentElement,N
 mount(document.querySelector("#labpanel-0 .pane"),0);
 const root=document.querySelector("#win-guide .wx-body");if(root){const basics=make("details");basics.append(make("summary","Absolute beginner — terminal and HTTP practice"));const p=make("p","A terminal accepts typed commands. This practice terminal is a local simulation, not your phone shell. Type a command and press Enter or Run.");const input=make("input");input.placeholder="Type help";input.autocomplete="off";const out=make("pre");out.style.whiteSpace="pre-wrap";const run=make("button","Run");run.type="button";const cmds={help:"Available: help, pwd, ls, cat notes.txt, clear",pwd:"/training — your current folder",ls:"notes.txt — a file in this folder","cat notes.txt":"Read-only practice: a request asks a server for data; a response contains a status and body."};function execute(){const v=input.value.trim();out.textContent=v==="clear"?"":(cmds[v]||"Unknown practice command. Type help.");}run.onclick=execute;input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();execute()}});basics.append(p,make("p","1. Type pwd to see your folder. 2. Type ls to list files. 3. Type cat notes.txt to read a file. 4. Type clear to clear the output."),input,run,out,make("p","Inspect when you need to understand what a page sends or receives. Open the Academy Proxy Interceptor after using a normal page feature; find the matching request. GET reads data; POST usually submits data. 200 means success, 401 means authentication required, 403 means forbidden, 404 means not found. Compare a normal request before changing anything."));root.prepend(basics);mount(root,15);}
 })();
+
+;(()=>{"use strict";
+const tabs=document.querySelector("#win-edge .wx-etabs");
+if(!tabs||document.getElementById("qcl-chrome-tabs-toggle"))return;
+tabs.id="qcl-chrome-tabs";
+const css=document.createElement("style");css.textContent=`
+#win-edge .qcl-chrome-tabbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:4px 8px;background:#dee1e6;color:#334155;border-bottom:1px solid #cbd5e1;min-width:0}
+#win-edge .qcl-chrome-tabbar button{flex:none;min-height:38px;padding:5px 10px;border:1px solid #a8b5c6;border-radius:6px;background:#fff;color:#164678;font:700 .78rem system-ui;cursor:pointer}
+#win-edge .qcl-active-site{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 .76rem system-ui}
+#win-edge #qcl-chrome-tabs[hidden]{display:none!important}
+@media(max-width:700px){#win-edge #qcl-chrome-tabs:not([hidden]){flex-wrap:wrap;max-height:32vh;overflow-y:auto;overscroll-behavior:contain}}
+`;document.head.append(css);
+const bar=document.createElement("div");bar.className="qcl-chrome-tabbar";
+const active=document.createElement("span");active.className="qcl-active-site";
+const toggle=document.createElement("button");toggle.id="qcl-chrome-tabs-toggle";toggle.type="button";toggle.setAttribute("aria-controls",tabs.id);
+bar.append(active,toggle);tabs.before(bar);
+const key="qcl-chrome-tabs-collapsed-v1";
+let collapsed=false;try{const saved=localStorage.getItem(key);collapsed=saved===null?matchMedia("(max-width: 700px)").matches:saved==="1"}catch{collapsed=matchMedia("(max-width: 700px)").matches}
+const updateActive=()=>{active.textContent=tabs.querySelector(".wx-etab.on")?.textContent?.trim()||"Current page";active.title=active.textContent};
+function render(){tabs.hidden=collapsed;toggle.textContent=collapsed?"▾ Show tabs":"▴ Hide tabs";toggle.setAttribute("aria-expanded",String(!collapsed));updateActive()}
+toggle.addEventListener("click",()=>{collapsed=!collapsed;try{localStorage.setItem(key,collapsed?"1":"0")}catch{}render()});
+new MutationObserver(updateActive).observe(tabs,{subtree:true,attributes:true,attributeFilter:["class"]});render();
+})();
