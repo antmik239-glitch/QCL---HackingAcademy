@@ -4087,9 +4087,9 @@ Accept: application/json</textarea></div>
         if(openState[app]===true && focusedApp===app) b.classList.add("on");
         else if(openState[app]==="min") b.classList.add("min");
         else if(openState[app]===true) b.classList.add("on");
-        b.addEventListener("click", function(){
+        b.addEventListener("click", function(ev){
           if(openState[app]===true && focusedApp===app){ minimiseApp(app); }
-          else { openApp(app); }
+          else { openApp(app, ev); }
         });
         taskApps.appendChild(b);
       });
@@ -4098,7 +4098,8 @@ Accept: application/json</textarea></div>
       var w=win(app); if(!w) return;
       zTop++; w.style.zIndex=zTop; focusedApp=app; renderTask();
     }
-    function openApp(app){
+    function openApp(app, manualEvent){
+      if(app==="legend" && !(manualEvent && manualEvent.isTrusted && manualEvent.type==="click")) return;
       if(app==="__desktop"){ Object.keys(openState).forEach(function(a){ if(openState[a]===true) minimiseApp(a,true); }); if(startMenu) startMenu.classList.remove("open"); focusedApp=null; renderTask(); return; }
       if(app==="lab" && !S.agreed){ openApp("rules"); toast("One mandatory step first: sign the Rules of Engagement in the Rules window — then the companies unlock"); return; }
       if(app==="lab"){ openApp("edge"); toast("There is no Lab Machine dashboard anymore — the labs live inside each company's site in Chrome, and reports live on the HackerOne tab"); return; }
@@ -4163,7 +4164,7 @@ Accept: application/json</textarea></div>
       }
     });
     document.querySelectorAll("[data-openapp]").forEach(function(b){
-      b.addEventListener("click", function(){ openApp(b.getAttribute("data-openapp")); });
+      b.addEventListener("click", function(ev){ openApp(b.getAttribute("data-openapp"), ev); });
     });
     document.querySelectorAll("[data-company]").forEach(function(b){
       b.addEventListener("click", function(){ try{ if(typeof closeLabPop==="function" && openPop) closeLabPop(); }catch(e){} openApp("edge"); setEdge(b.getAttribute("data-company")); });
@@ -4864,7 +4865,7 @@ Accept: application/json</textarea></div>
       {keys:["rules","sign the","legal","safe harbor","scope","allowed","permission","roe","engagement"],title:"Rules of Engagement — why the signing gate exists",body:"<p>The Rules window is the one mandatory step: tick the three boxes, type your name, agree. It mirrors real programs exactly — written permission (the program's scope) plus safe harbor (they won't pursue you for good-faith, in-scope testing) is what separates a bounty hunter from a criminal.</p><p><b>The rules that matter everywhere:</b> only test what's in scope · test accounts only, never real people's data · minimum proof, then stop · report it, don't sit on it. Inside QCL everything is a mock and in scope by design — the gate exists so the habit is burned in before the Capstone sends you to a real program.</p>",act:"rules"},
       {keys:["level","xp","experience points"],title:"Levels — what they mean",body:"<p>Levels are just your points made visible: <b>Lv 1 Newcomer</b> (0) · Lv 2 Explorer (1,000) · Lv 3 Operator (2,600) · Lv 4 Hunter (4,200) · Lv 5 Breaker (5,900) · Lv 6 Specialist (7,700) · <b>Lv 7 Bounty Ready</b> (9,500 + the Capstone plan).</p><p>They don't lock anything — every lab and tier is open from the start, and skipping is allowed. The level's job is honesty: it tells you when you've banked enough reps for the next depth. Your current level and what's next are always in Progress &amp; Review and the desktop widget.</p>",act:"progress"},
       {keys:["capstone","real bounty","actual bounty","real program"],lab:14,title:"The Capstone — an actual bounty",body:"<p>Lab 14 is the only lab that leaves QCL: pick a real, beginner-friendly program (start with a VDP), hunt one drilled bug class in scope with your own test accounts, get a report <b>Triaged</b>, then verify it in the Lab 14 window with a redacted writeup or a Triaged screenshot — redacted means no real usernames, emails, tokens, or anyone else's data, ever.</p><p>After a VDP triage, take the same method to a paid program. That payout — from the program, not from QCL — is the actual bounty the whole course points at.</p>"},
-      {keys:["legend","map","what does everything do","what is everything","explain the desktop","desktop icons","where is everything","what do the icons mean","whole environment"],title:"The Legend — the whole map on one page",body:"<p>The <b>🗺️ Legend</b> is the map for this whole desktop, written in short rows with no long reading: what every icon and window does, every lab in order with what it teaches and what to learn before it, what Easy / Medium / Hard / Professional change, what points and levels mean, and where to go when you're stuck.</p><p>It's the <b>first icon on the desktop (top-left)</b>, it's pinned in the taskbar, and it opens first when QCL loads.</p>",act:"legend"},
+      {keys:["legend","map","what does everything do","what is everything","explain the desktop","desktop icons","where is everything","what do the icons mean","whole environment"],title:"The Legend — the whole map on one page",body:"<p>The <b>🗺️ Legend</b> is the map for this whole desktop, written in short rows with no long reading: what every icon and window does, every lab in order with what it teaches and what to learn before it, what Easy / Medium / Hard / Professional change, what points and levels mean, and where to go when you're stuck.</p><p>It's the <b>first icon on the desktop (top-left)</b>, it's pinned in the taskbar, and it opens only when you select it.</p>",act:"legend"},
       {keys:["cheat sheet","cheat"],title:"The Cheat Sheet",body:"<p>Every check, payload shape, and fix from all fourteen labs, as plain-English + college-level cards — built to sit open next to Chrome while you work (taskbar → ⧉ Side by side). Pros work from notes; that's not cheating, that's the job.</p>",act:"cheat"}
     ];
     function scrollLog(){ log.scrollTop=log.scrollHeight; }
@@ -4960,7 +4961,7 @@ Accept: application/json</textarea></div>
       else if(act==="lab"&&n!=null) labIntro(n);
       else if(act==="page"&&n!=null) openCompanyPage(n);
       else if(act==="deep"&&n!=null) openDeepLab(n);
-      else if(act==="open"){ var app=b.getAttribute("data-app"); if(app&&desktopOpen) desktopOpen(app); }
+      else if(act==="open"){ var app=b.getAttribute("data-app"); if(app&&desktopOpen) desktopOpen(app, e); }
       else if(act==="nextq") nextAnswer();
       else if(act==="topic") ask("How do I write a report that passes triage?");
     });
