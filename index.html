@@ -1041,6 +1041,7 @@ footer{border-top-color:#334155;color:#64748b;font-family:inherit}
 .qcl-concept-video .qcl-video-ref{background:transparent;border:1px solid #92bddd;color:#dbeafe}
 .qcl-concept-video a:focus-visible,.qcl-concept-video summary:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
 </style>
+<style>#win-legend[hidden]{display:none!important}</style>
 </head>
 <body>
 
@@ -2424,7 +2425,7 @@ Accept: application/json</textarea></div>
 
 
         <!-- LEGEND — the map & key: what everything is, in plain English. Opens on demand. -->
-        <div class="wx-win" id="win-legend" data-app="legend" style="left:386px;top:16px;width:min(860px,calc(100% - 402px));height:560px">
+        <div class="wx-win" id="win-legend" hidden data-app="legend" style="left:386px;top:16px;width:min(860px,calc(100% - 402px));height:560px">
           <div class="wx-title"><span>🗺️</span><span class="tt">Legend — QCL Map &amp; Key · what everything is, in plain English</span><span class="wx-btns"><button type="button" data-wact="min" aria-label="Minimise Legend">—</button><button type="button" data-wact="max" aria-label="Maximise Legend">▢</button><button type="button" data-wact="close" class="wx-close" aria-label="Close Legend">✕</button></span></div>
           <div class="wx-body legend-body">
             <div class="legend-nav" aria-label="Legend sections — jump to one">
@@ -4099,7 +4100,7 @@ Accept: application/json</textarea></div>
       zTop++; w.style.zIndex=zTop; focusedApp=app; renderTask();
     }
     function openApp(app, manualEvent){
-      if(app==="legend" && !(manualEvent && manualEvent.isTrusted && manualEvent.type==="click")) return;
+      if(app==="legend"){ if(!(manualEvent && manualEvent.isTrusted && manualEvent.type==="click")) return; var legendWindow=win("legend"); if(legendWindow) legendWindow.removeAttribute("hidden"); }
       if(app==="__desktop"){ Object.keys(openState).forEach(function(a){ if(openState[a]===true) minimiseApp(a,true); }); if(startMenu) startMenu.classList.remove("open"); focusedApp=null; renderTask(); return; }
       if(app==="lab" && !S.agreed){ openApp("rules"); toast("One mandatory step first: sign the Rules of Engagement in the Rules window — then the companies unlock"); return; }
       if(app==="lab"){ openApp("edge"); toast("There is no Lab Machine dashboard anymore — the labs live inside each company's site in Chrome, and reports live on the HackerOne tab"); return; }
