@@ -4229,7 +4229,7 @@ Accept: application/json</textarea></div>
     wDates(); refreshWidget(); renderTask();
     setInterval(function(){ wDates(); refreshWidget(); }, 15000);
     // Boot to the desktop with the Legend closed; its shortcuts remain available.
-    if(!lock){ setTimeout(function(){ if(!booted){ booted=true;  } },450); }
+    if(!lock) booted=true;
 
     // ---------- Edge: four live sites, one session ----------
     var EDGE_ADDR={home:"https://companies.qcl — pick a company",vault:"https://vaultchain.lab",bank:"https://meridianbank.test",health:"https://northcare.test/portal",cloud:"https://cloudbox.test/files",shop:"https://shopnorth.test/product/securekey",ride:"https://swiftride.test/app",hotel:"https://harborstay.test/reservations",mailforge:"https://mailforge.test/studio",pulse:"https://pulsefit.test/graphql",signet:"https://signet.test/sso-login",passnest:"https://passnest.test/login",summit:"https://summitair.test",api:"https://api.vaultchain.lab",admin:"https://admin.vaultchain.lab",mail:"https://mail.vaultchain.lab/inbox",h1:"https://hackerone.com/reports/new"};
