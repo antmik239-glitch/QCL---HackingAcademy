@@ -973,7 +973,7 @@ footer{border-top-color:#334155;color:#64748b;font-family:inherit}
 .help-openrow button{flex:none;white-space:nowrap}
 @media(max-width:640px){.help-labrow{padding:9px 10px;gap:6px}.help-labrow label{width:100%}.help-labrow select{min-width:0}}
 
-/* ===== LEGEND — the map & key for the whole desktop (opens first) =====
+/* ===== LEGEND — the map & key for the whole desktop (opens on demand) =====
    One page, plain English, built for scanning: rows and chips, no walls.
    Legend = what everything IS. Guide = first-run steps. Ask QCL = unstuck. */
 .wx-icon.legend-icon .g{background:#f59e0b;border:2px solid #fff;box-shadow:0 4px 16px rgba(245,158,11,.55)}
@@ -2423,7 +2423,7 @@ Accept: application/json</textarea></div>
         </div>
 
 
-        <!-- LEGEND — the map & key: what everything is, in plain English. Opens first. -->
+        <!-- LEGEND — the map & key: what everything is, in plain English. Opens on demand. -->
         <div class="wx-win" id="win-legend" data-app="legend" style="left:386px;top:16px;width:min(860px,calc(100% - 402px));height:560px">
           <div class="wx-title"><span>🗺️</span><span class="tt">Legend — QCL Map &amp; Key · what everything is, in plain English</span><span class="wx-btns"><button type="button" data-wact="min" aria-label="Minimise Legend">—</button><button type="button" data-wact="max" aria-label="Maximise Legend">▢</button><button type="button" data-wact="close" class="wx-close" aria-label="Close Legend">✕</button></span></div>
           <div class="wx-body legend-body">
@@ -4185,7 +4185,7 @@ Accept: application/json</textarea></div>
     function signIn(){
       if(!lock || lock.classList.contains("gone")) return;
       lock.classList.add("gone");
-      if(!booted){ booted=true; openApp("legend"); toast("Welcome — the Legend is open first: it's the map for everything on this desktop."); }
+      if(!booted){ booted=true;  }
     }
     if(lock){
       lock.addEventListener("click", signIn);
@@ -4226,9 +4226,8 @@ Accept: application/json</textarea></div>
     }
     wDates(); refreshWidget(); renderTask();
     setInterval(function(){ wDates(); refreshWidget(); }, 15000);
-    // Legend opens FIRST: there is no lock screen in this build, so boot straight
-    // into the map. (If a lock screen ever returns, signIn() opens it instead.)
-    if(!lock){ setTimeout(function(){ if(!booted){ booted=true; openApp("legend"); toast("Welcome — the Legend is open first: it's the map for everything on this desktop."); } },450); }
+    // Boot to the desktop with the Legend closed; its shortcuts remain available.
+    if(!lock){ setTimeout(function(){ if(!booted){ booted=true;  } },450); }
 
     // ---------- Edge: four live sites, one session ----------
     var EDGE_ADDR={home:"https://companies.qcl — pick a company",vault:"https://vaultchain.lab",bank:"https://meridianbank.test",health:"https://northcare.test/portal",cloud:"https://cloudbox.test/files",shop:"https://shopnorth.test/product/securekey",ride:"https://swiftride.test/app",hotel:"https://harborstay.test/reservations",mailforge:"https://mailforge.test/studio",pulse:"https://pulsefit.test/graphql",signet:"https://signet.test/sso-login",passnest:"https://passnest.test/login",summit:"https://summitair.test",api:"https://api.vaultchain.lab",admin:"https://admin.vaultchain.lab",mail:"https://mail.vaultchain.lab/inbox",h1:"https://hackerone.com/reports/new"};
