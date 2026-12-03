@@ -224,7 +224,7 @@ const subjects=[
 ["Responsible disclosure","A useful report establishes authorization, reproducibility, impact and limitations; not every valid report pays.","Practice reports in the academy; for a real program read its current rules and stop at minimum authorized proof.","https://www.hacker101.com/sessions/good_reports.html",/capstone|disclosure|bug bounty report/]
 ];
 labs.forEach(l=>subjects.push([l.title,l.concept,l.steps[0],l.source,l.id===16?/price|pricing|quote|cart total/:l.id===17?/discount|coupon|voucher|offer/:/checkout|receipt|workflow|order state/]));
-const helper=$("#win-helper"),log=$("#helpLog"),inp=$("#helpInput"),sel=$("#helpLabSel");let context=null,stage={};
+const helper=$("#win-helper"),log=$("#helpLog"),inp=$("#helpInput"),sel=$("#helpLabSel");let context=Number.isInteger(data.teacherContext)?data.teacherContext:null,stage=data.teacherStages||{};
 function currentTier(id){if(data.teacherProfessional)return "Professional";if(id>=16)return data.tiers[id]||"Easy";const g=document.querySelector('[data-tier-btns="'+id+'"] [data-tier].on');return g?.getAttribute("data-tier")||"Easy";}
 function getSubject(q){const m=q.match(/\blab\s*0*(\d{1,2})\b/i);if(m&&subjects[+m[1]])return +m[1];for(let id=16;id<19;id++)if(subjects[id][4].test(q))return id;for(let id=0;id<16;id++)if(subjects[id][4].test(q))return id;return null;}
 function teacherReply(title,body,source,action){
@@ -234,8 +234,26 @@ if(source){const p=add(d,"p","Reference: ");link(p,source===refs.vrt?"Official B
 if(action)btn(d,"Open lab",action);log.scrollTop=log.scrollHeight;
 }
 function showLab(id){if(id>=16){open(id);return;}const launch=document.querySelector('[data-revisit="'+id+'"]');if(launch){launch.click();return;}const target=document.querySelector('[data-openapp="progress"]');if(target)target.click();}
+const olderSteps=[
+["Read the engagement rules and identify explicitly authorized fictional names.","Observe the ordinary public pages and note the routes they use.","Compare the supplied route inventory from page references, robots.txt and local code. Record where each route was found.","Separate discovered routes from confirmed findings and write your inventory."],
+["Open the supplied wallet fixture; record your own test identity and an allowed object response.","Compare the declared permissions with another owned fictional fixture; note which identity is in use.","Use the local inspector and compare relevant fields and authorization outcomes. Do not expose actual third-party data.","Report the minimum demonstrated boundary difference, or a no-finding result."],
+["Identify the normal demo session and permissions.","Read token fields and distinguish readable claims from verified authenticity.","Compare the lab's valid and invalid session demonstrations with the expected trust policy.","Record the observed permission result, with the verification assumption and limitations."],
+["Use the normal import control and record its result.","Distinguish your browser's request from the fictional service's retrieval.","Compare approved and disallowed training resource fixtures against their destination policy.","Document the response difference; a lookup or error alone is not proof."],
+["Post ordinary synthetic review text and inspect how it renders.","Identify where the text enters, is stored, and is shown to a second fixture viewer.","Compare the provided inert rendering demonstration with ordinary text. Record the actual rendering outcome.","Explain encoding and the scope of the simulated effect."],
+["Inspect the supplied fictional app configuration.","Identify which values are public identifiers and which look like secrets.","Use only the supplied validation fixture and compare the permissions of a public/revoked value with a candidate value.","Write a redacted report that distinguishes suspected exposure from demonstrated access."],
+["Use a normal demo transfer; document the before and after ledger.","Write the invariant a valid transfer must satisfy before touching the controls.","Compare a rejected input with another authorized synthetic observation, including saved balances.","Document the inconsistent state if any, not what a real bank might lose."],
+["Open your fictional booking and record its identity and current state.","Compare the declared permissions for reading and editing.","Use only the two supplied training fixtures to compare the access decisions, keeping read and write separate.","Report minimal demonstrated access-control impact or a no-finding."],
+["Use the ordinary order-search fixture and note its normal response.","Compare ordinary input with the lab's harmless malformed-input control.","Compare differences in results and errors. Ask whether the backend treated input as data or instructions.","Write the expected and observed behavior; do not assume a database error proves exposure."],
+["Read the fictional tool bridge's client and server policy.","Identify the current caller and the capability the demo expects it to have.","Compare the supplied local-only tool permission observations; no real account actions.","Document the boundary decision and minimum simulated impact."],
+["Render plain text in the supplied preview.","Identify which component receives input and where it is rendered.","Compare the provided inert evaluation and literal-rendering observations.","Explain the distinction between template data and instructions; record minimum proof."],
+["Run the ordinary demo profile query and note which fields are public or private.","Map the query and the supplied test identity's permissions.","Compare permitted and denied fictional fields, separating schema visibility from data access.","Write the observed authorization decision and its limits."],
+["Map the demo identity provider and service provider.","Record a normally accepted identity fixture and the declared trust policy.","Compare supplied validation results, considering issuer, audience, lifetime and signature verification.","Describe the permission impact in the simulation without alleging a real account takeover."],
+["Observe a normal login and an ordinary rejected input.","Identify the expected input types and recovery ownership requirements.","Compare synthetic validation and recovery controls; record only fixture state changes.","Document which invariant held or failed and the safe remediation."],
+["Read the fictional zone and scope.","Compare name resolution with service availability.","Use only the supplied lab allocation/status evidence to distinguish suspicion from proof.","Write a report noting evidence gaps and do not attempt to claim live infrastructure."],
+["Review the Academy practice and report-writing checklist.","Choose a deliberately authorized training or disclosure program and read its rules before any testing.","Collect minimal evidence on a permitted test fixture and write a redacted reproducible report.","Submit only where explicitly authorized; distinguish real triage from simulated progress and never promise a payout."]
+];
 function teach(id,q,forced){
-const subject=subjects[id];if(!subject)return;context=id;if(sel)sel.value=String(id);
+const subject=subjects[id];if(!subject)return;context=id;data.teacherContext=id;save();if(sel)sel.value=String(id);
 const t=currentTier(id),l=labs.find(x=>x.id===id);
 let body=subject[1];let action=()=>showLab(id);
 if(t==="Professional"){teacherReply(subject[0]+" • Professional",body+" I can explain the general concept, but won't provide lab-specific steps, hints, progress cues or solutions in Professional mode.",id>=16?refs.logic:subject[3]);return;}
@@ -243,7 +261,11 @@ if(/\b(vrt|severity|priority|p[1-5])\b/i.test(q)){teacherReply("Severity is evid
 if(/\b(what is|define|meaning|explain|why)\b/i.test(q)&&!forced){teacherReply(subject[0],body,subject[3],action);return;}
 if(t==="Easy"){
 if(l){const c=getCase(id,t),ev=evidence(c);let index=!ev.baseline?0:!ev.control?1:!ev.repeated?2:3;stage[id]=index;body+=" "+l.steps[index]+" What did your last response show?";}
-else body+=" "+subject[2]+" Tell me which step you are on and what you observed; we'll reason from your evidence.";
+else {
+const steps=olderSteps[id];let index=Math.min(steps.length-1,stage[id]||0);
+if(/next step|step done|done with that|continue/i.test(q))index=Math.min(steps.length-1,index+1);
+stage[id]=index;data.teacherStages=stage;save();body+=" Step "+(index+1)+" of "+steps.length+": "+steps[index]+" Tell me what you observed before moving on.";
+}
 }else if(t==="Medium"){body+=" "+(l?l.hint:"What expectation or trust boundary can you compare with observed behavior?");}
 else body+=" Form your own hypothesis and compare independent evidence before concluding.";
 teacherReply(subject[0]+" • "+t,body,subject[3],action);
@@ -286,6 +308,7 @@ labs.forEach(l=>opt(sel,"Lab "+l.id+" — "+l.name+" · "+l.title,String(l.id)))
 const header=make("div",undefined,{id:"qcl-teacher-settings"});header.style.cssText="padding:6px 9px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:inherit;";
 add(header,"span","Teacher style:");const style=add(header,"select",undefined,{"aria-label":"Teacher personality"});["Direct","Coach","Socratic"].forEach(t=>opt(style,t));style.value=data.personality;style.onchange=()=>{data.personality=style.value;save()};
 const mode=add(header,"select",undefined,{"aria-label":"Teacher difficulty guard"});opt(mode,"Follow lab difficulty","follow");opt(mode,"Professional • general only","pro");mode.value=data.teacherProfessional?"pro":"follow";mode.onchange=()=>{data.teacherProfessional=mode.value==="pro";save()};add(header,"span","Local curriculum • sources linked • no live AI/search");log.before(header);
+if(context!==null&&subjects[context])sel.value=String(context);
 const greeting=log.querySelector(".help-msg.bot");if(greeting){greeting.replaceChildren(make("span","QCL Teacher — ready",{class:"h-title"}),make("p","Ask any lab from 00 to 18, select difficulty on its page, or ask about HTTP, scope, reporting or Bugcrowd severity. I'll give guidance appropriate to your tier and link the concept source. I do not provide live research or see your screen."));}
 const stop=e=>{e.preventDefault();e.stopImmediatePropagation();};
 helper.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
@@ -297,3 +320,4 @@ helper.addEventListener("keydown",e=>{if(e.target===inp&&e.key==="Enter"){stop(e
 }
 window.__qclCommerce={labs:labs.length,teacherSubjects:subjects.length,version:1};
 })();
+
