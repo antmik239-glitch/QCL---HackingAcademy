@@ -1,0 +1,7 @@
+private/
+.dev.vars*
+.env*
+secrets*
+node_modules/
+.wrangler/
+dist/

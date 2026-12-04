@@ -1,21 +1,24 @@
-# QCL Hacking Academy
+# QCL Hacking Academy — commercial access branch
 
-The original Muse virtual desktop, with revised difficulty levels and optional educational video lessons. The current website source is `index.html`. No APK is required.
+Server-side access control and a dark QCL landing page. This branch is a **deployment candidate**, not a live service or a public copy of the academy's newest teaching content. The original private Floot academy is unchanged. The original repository's earlier public history remains public; never assume this branch can retract it.
 
-## Open privately in the browser — no download
+## Access design
 
-[Open or resume QCL Hacking Academy in GitHub Codespaces](https://codespaces.new/antmik239-glitch/QCL---HackingAcademy?quickstart=1)
+- Owner: a high-entropy private code whose SHA-256 hash is set as a deployment secret (the code itself is never committed); signed HttpOnly, Secure, SameSite=Lax session.
+- Members: password-hashed individual accounts in D1; Stripe-hosted subscription checkout. The server validates price, account ownership, paid checkout, and current active subscription before serving the academy. It also allows billing management. No fake checkout, no bypass by editing browser HTML, no academy body in public assets.
+- Private Academy: the exact assembled current Floot desktop is provided from the separately preserved source checkpoint. Place it only in `private/academy.html` during trusted build. The file is excluded from Git. Worker serves it only through authenticated `GET /academy` (no-store).
+- Local browser progress is not cloud synchronization. Course review and testing are needed before customers are accepted. Customer email verification, password recovery, abuse and cost monitoring should be implemented before a commercial launch.
+- Proposed founding price: USD $4.99 per month. The server checks the configured Stripe Price against that amount and monthly recurrence. Change both only with owner approval.
 
-Sign in to GitHub, then create or resume the Codespace. The academy's web server is configured to start automatically. If the academy does not open automatically, go to **Ports**, check that port **8000** is **Private**, and choose **Open in Browser**. Keep the port private. This works when the Codespace is running, not as an always-on GitHub Pages URL.
+## Deployment prerequisites
 
-GitHub Codespaces includes monthly usage; extra usage can incur charges if enabled. Stop the Codespace when you finish and sign out of GitHub on a shared computer. This setup has not yet been launched or tested on your account.
+Do not embed secrets or protected course content in GitHub Pages. GitHub Pages is static and is not a free commercial SaaS host. Cloudflare Workers + D1 is the candidate backend; the account owner needs to connect it and confirm applicable limits. Stripe must be connected privately by its owner (identity, payout, business/tax obligations are completed only on Stripe's official interface). Do not deploy live payments before verified test checkout and security review.
 
-## Hands-on mini-labs
+1. Use the existing verified private academy checkpoint to supply the assembled `private/academy.html`, not a public static directory.
+2. Create a D1 database and bind it as `DB` in `wrangler.toml`; apply `schema.sql` on local/test first.
+3. Use an owner secret generated with at least 128 bits of randomness and set its SHA-256 hex digest as `OWNER_CODE_HASH`. Generate an independent high-entropy `SESSION_SECRET`. Enter both in Cloudflare deployment secrets; never in chat, a public repo, or a frontend bundle.
+4. Set `APP_ORIGIN` to the exact deployed HTTPS origin. Add Stripe test-mode credentials as `STRIPE_SECRET_KEY` and `STRIPE_PRICE_ID` (USD 499 cents monthly); complete provider and cancellation tests. Enable live credentials only after approval of the published product and payment policies.
+5. Run `npm test`, then `npx wrangler deploy --dry-run`. With account authorization and production prerequisites, deploy the Worker. Verify all access paths and the real owner code through HTTPS.
+6. Periodically expire old throttle records and review platform quotas; configure recovery, email verification, privacy/refund terms and accessibility review before commercial use.
 
-- [Termux: understand how phishing works](labs/termux-web-safety.md) — concise Android walkthrough with a harmless local web server and simulated incident evidence, based on the linked video.
-
-## Save and resume
-
-The desktop already auto-saves progress in your browser's local storage when available. On a shared library computer, use the built-in **Save & Library** export or progress code before leaving. Import it on your next device. The investigation workspace includes its own export/import controls. Browser storage is local, not a cross-device cloud sync, and may be cleared on public computers.
-
-This is a simulated training environment for authorized ethical hacking practice. Bounty values are simulated; real-world payouts are not guaranteed.
+No payments have been made. No live deployment has been performed. Unit tests use synthetic accounts and a mock Stripe response; they are not a production audit.

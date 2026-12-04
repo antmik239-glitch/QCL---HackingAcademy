@@ -1,0 +1,15 @@
+name = "qcl-hacking-academy"
+main = "src/index.mjs"
+compatibility_date = "2026-12-04"
+workers_dev = true
+[vars]
+MEMBERSHIP_LABEL = "$4.99/month"
+# Set APP_ORIGIN to the exact deployed HTTPS origin; configure secrets privately.
+[[d1_databases]]
+binding = "DB"
+database_name = "qcl-academy-members"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
