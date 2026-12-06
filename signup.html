@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>QCL Hacking Academy — Sign Up · Free Trial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=JetBrains+Mono:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#050805; --surface:#0b110b; --surface2:#121a12; --surface3:#162016;
+  --ink:#d9ecd2; --muted:#8ea48a; --muted2:#6b7f68;
+  --line:#223a22; --line2:#2e4d2e;
+  --accent:#2bff6a; --accent2:#00c853; --accent-ink:#041007;
+  --amber:#ffb000; --red:#ff5147; --cyan:#39d0d8;
+  --radius:8px; --font-mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16px;line-height:1.55;
+  background:radial-gradient(900px 500px at 85% -10%,rgba(43,255,106,.10),transparent 60%),
+  radial-gradient(700px 400px at 0% 20%,rgba(57,208,216,.06),transparent 55%),
+  linear-gradient(rgba(43,255,106,.035) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(43,255,106,.035) 1px,transparent 1px),var(--bg);
+  background-size:auto,auto,28px 28px,28px 28px,auto;min-height:100vh}
+::selection{background:var(--accent);color:#041007}
+button{font:inherit;cursor:pointer}
+a{color:var(--accent)}
+.mono{font-family:var(--font-mono)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px 90px}
+/* top bar — same as the academy */
+.topbar{position:sticky;top:0;z-index:80;background:rgba(5,9,5,.97);border-bottom:1px solid var(--line2)}
+.topbar-in{max-width:1080px;margin:0 auto;padding:7px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--font-mono);font-weight:800;font-size:.98rem;letter-spacing:-.03em;color:#eaffea;display:flex;align-items:center;gap:9px}
+.brand::before{content:">_";background:var(--accent);color:#041007;font-weight:800;font-size:.78rem;line-height:1;padding:6px 7px;border-radius:5px;box-shadow:0 0 14px rgba(43,255,106,.45)}
+.brand b{color:var(--accent)}
+.sys-tray{display:flex;align-items:center;gap:12px;margin-left:10px;font-family:var(--font-mono);font-size:.72rem;color:var(--muted)}
+.sys-tray .dotlive{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);display:inline-block;vertical-align:middle;margin-right:5px}
+.pts-chip{margin-left:auto;display:flex;align-items:center;gap:10px;background:#0a140a;border:1px solid var(--line2);border-radius:6px;padding:4px 5px 4px 12px;font-family:var(--font-mono);font-size:.86rem;color:#eaffea}
+.pts-chip::before{content:"TRIAL";font-size:.62rem;letter-spacing:.12em;color:var(--muted)}
+.pts-chip .dollars{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:4px 10px;font-weight:800}
+@media(max-width:640px){.sys-tray{display:none}}
+/* desktop strip */
+.desktop-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0 12px;font-family:var(--font-mono);font-size:.74rem;color:var(--muted)}
+.desktop-bar .ws{border:1px solid var(--line);background:var(--surface);border-radius:5px;padding:5px 9px}
+.desktop-bar .ws.active{background:var(--surface3);color:var(--accent);border-color:var(--line2)}
+.desktop-bar .right{margin-left:auto;color:var(--muted2)}
+.icons{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.dicon{width:84px;background:transparent;border:1px solid transparent;border-radius:6px;color:#fff;text-align:center;padding:8px 2px;font-size:.7rem;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.85);font-family:inherit;line-height:1.3;text-decoration:none}
+.dicon:hover,.dicon:focus-visible{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);outline:none}
+.dicon .g{font-size:1.4rem;display:block;margin-bottom:2px}
+/* windows — the academy's wx-win pattern: light window, dark title bar */
+.win{background:#f4f4f4;color:#1b1b1b;border-radius:9px;overflow:hidden;box-shadow:0 22px 60px rgba(0,0,0,.55);border:1px solid rgba(0,0,0,.4);margin-bottom:18px}
+.win-title{display:flex;align-items:center;gap:8px;background:#ececec;padding:7px 8px 7px 12px;font-size:.8rem;font-weight:600;border-bottom:1px solid #d3d3d3;color:#1b1b1b}
+.win-title .dots{color:#9a9a9a;letter-spacing:3px;font-size:.6rem}
+.win-title .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win-title .x{margin-left:auto;background:#e5e5e5;border:1px solid #cfcfcf;border-radius:4px;width:26px;height:26px;line-height:1;color:#333}
+.win-body{padding:16px 18px;font-size:.92rem;line-height:1.55;overflow:auto}
+.win-body h1{font-family:var(--font-mono);font-size:clamp(1.4rem,4.4vw,2.1rem);line-height:1.12;margin:2px 0 10px;letter-spacing:-.04em;font-weight:800}
+.win-body h1 .cmd{display:block;font-size:.78rem;font-weight:500;letter-spacing:0;color:#007a2e;margin-bottom:10px}
+.win-body h2{font-family:var(--font-mono);font-size:1.05rem;margin:22px 0 8px;letter-spacing:-.02em}
+.win-body p{margin:0 0 10px;color:#333}
+.win-body .muted{color:#666}
+.win-body code{font-family:var(--font-mono);background:#e8e8e8;padding:1px 5px;border-radius:4px;font-size:.84em}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:6px;padding:11px 16px;font-weight:800;font-family:var(--font-mono);font-size:.88rem;box-shadow:0 0 18px rgba(43,255,106,.28);text-decoration:none;text-align:center}
+.btn.ghost{background:transparent;color:#1b1b1b;border-color:#999;box-shadow:none}
+.btn.blue{background:#0067c0;border-color:#0067c0;color:#fff;box-shadow:none}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#1b1b1b;box-shadow:none}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 4px}
+.stat{background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px}
+.stat .num{font-family:var(--font-mono);font-weight:800;font-size:1.25rem}
+.stat .lbl{font-size:.78rem;color:#666;line-height:1.35}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{font-family:var(--font-mono);font-size:.78rem;font-weight:700;background:#0b110b;color:var(--accent);border:1px solid var(--line2);border-radius:999px;padding:5px 11px}
+.chip.light{background:#e8f5e9;color:#1b6b2e;border-color:#bcdcc0}
+/* lab list */
+.lablist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.lab{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #ddd;border-radius:8px;padding:11px 12px}
+.lab .no{font-family:var(--font-mono);font-weight:800;background:#0b110b;color:var(--accent);border-radius:6px;padding:4px 8px;font-size:.8rem;white-space:nowrap}
+.lab .t{font-weight:700}
+.lab .d{font-size:.85rem;color:#555}
+.lab .pts{margin-left:auto;font-family:var(--font-mono);font-size:.78rem;font-weight:700;white-space:nowrap;color:#1b6b2e}
+.lab.locked{opacity:.75}
+.lab .lock{font-family:var(--font-mono);font-size:.72rem;font-weight:700;color:#8a6d00;background:#fff7d6;border:1px solid #e8c96a;border-radius:4px;padding:2px 7px;white-space:nowrap}
+.lab .free{font-family:var(--font-mono);font-size:.72rem;font-weight:700;color:#041007;background:var(--accent);border-radius:4px;padding:2px 7px;white-space:nowrap}
+/* form */
+.field{margin-bottom:12px}
+.field label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}
+.field input{width:100%;padding:11px 12px;border:1px solid #bbb;border-radius:6px;font:inherit;background:#fff;color:#1b1b1b}
+.field input:focus{outline:3px solid rgba(0,103,192,.35);border-color:#0067c0}
+.field .hint{font-size:.78rem;color:#666;margin-top:3px}
+.msg{border-radius:8px;padding:11px 13px;font-size:.9rem;margin:12px 0;display:none}
+.msg.show{display:block}
+.msg.ok{background:#e6f7ea;border:1px solid #7fd08a;color:#14532d}
+.msg.info{background:#e8f1fb;border:1px solid #9ec2e8;color:#173a5e}
+.msg.warn{background:#fff7d6;border:1px solid #e8c96a;color:#6b4e00}
+.statusbox{background:#0b110b;color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:12px 14px;font-family:var(--font-mono);font-size:.85rem;line-height:1.6;margin:12px 0;white-space:pre-wrap;word-break:break-word}
+.statusbox .ok{color:var(--accent)}
+.rules{margin:8px 0 0;padding-left:18px;color:#333}
+.rules li{margin-bottom:6px}
+.levels{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.level{background:#fff;border:1px solid #ddd;border-radius:6px;padding:8px 6px;text-align:center;font-size:.72rem}
+.level b{display:block;font-family:var(--font-mono);font-size:.8rem}
+@media(max-width:640px){.levels{grid-template-columns:repeat(4,1fr)}}
+.taskbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(5,9,5,.88);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-family:var(--font-mono);font-size:.74rem;color:var(--muted)}
+.taskbar .start{background:var(--accent);color:#041007;font-weight:800;border-radius:5px;padding:6px 10px;border:none}
+.taskbar a{color:var(--muted);text-decoration:none}
+footer{color:var(--muted2);font-size:.78rem;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <span class="brand">QCL <b>Hacking</b> Academy</span>
+  <span class="sys-tray"><span><span class="dotlive"></span>ACADEMY ONLINE</span><span>VPN · ON</span><span>hunter@kali</span></span>
+  <span class="pts-chip"><span id="trialChip">2 FREE LESSONS</span><span class="dollars" id="ptsChip">11,100 PTS</span></span>
+</div></header>
+
+<main class="wrap">
+  <div class="desktop-bar">
+    <span class="ws active">▣ Workspace 1 — Sign Up</span>
+    <span class="ws">2 — The Lab</span>
+    <span class="ws">3 — Tracks</span>
+    <span class="right">wallpaper: blackgrid_01 · session: hunter</span>
+  </div>
+
+  <nav class="icons" aria-label="Desktop icons">
+    <a class="dicon" href="#signup-window"><span class="g">📝</span>Sign Up<br>Join QCL</a>
+    <a class="dicon" href="#trial-window"><span class="g">🎓</span>Free Trial<br>2 Lessons</a>
+    <a class="dicon" href="index.html"><span class="g">🌐</span>Enter<br>Academy</a>
+    <a class="dicon" href="#labs-window"><span class="g">🗺️</span>Lab List<br>00–14</a>
+    <a class="dicon" href="#subscribe-window"><span class="g">💵</span>Subscribe<br>Unlock All</a>
+  </nav>
+
+  <!-- LANDING WINDOW -->
+  <section class="win" id="landing-window" aria-label="QCL Hacking Academy">
+    <div class="win-title"><span class="dots">● ● ●</span><span class="tt">QCL Hacking Academy — Welcome.exe</span><span class="x" aria-hidden="true">×</span></div>
+    <div class="win-body">
+      <h1><span class="cmd">$ whoami &amp;&amp; cat mission.txt</span>Learn to hack — for real. Hands-on, college-level, in a computer that feels like a computer.</h1>
+      <p>QCL Hacking Academy is a mock computer built for hacking college: a desktop, a taskbar, and windows. Every app and course stays inside its own window. You don&rsquo;t read about bugs — you recon the attack surface, find the flaw, prove it, and file a HackerOne-style report, the way a real engagement unfolds.</p>
+      <p class="muted">This isn&rsquo;t &ldquo;change one number and win.&rdquo; You recon, enumerate IDs, decode tokens, chain a broken access control into privilege escalation and SSRF — then defend your score in triage. Reports get triaged. Sloppy reports get rejected. Good ones pay.</p>
+
+      <div class="stats">
+        <div class="stat"><div class="num">15</div><div class="lbl">Labs — Lab 00 Recon + Labs 01–14</div></div>
+        <div class="stat"><div class="num">11,100</div><div class="lbl">Points across Lab 00–14</div></div>
+        <div class="stat"><div class="num">Lv 1–7</div><div class="lbl">Newcomer → Bounty Ready at 10,300 pts</div></div>
+        <div class="stat"><div class="num">2 free</div><div class="lbl">Lessons in the free trial — no card</div></div>
+      </div>
+
+      <h2>What you learn — the bug types that actually pay</h2>
+      <div class="chips">
+        <span class="chip light">IDOR / BOLA</span><span class="chip light">SQL Injection</span><span class="chip light">XSS — Stored</span><span class="chip light">SSRF</span><span class="chip light">JWT</span><span class="chip light">NoSQL Injection</span><span class="chip light">SSTI → RCE</span><span class="chip light">GraphQL</span><span class="chip light">SAML / SSO</span><span class="chip light">Subdomain Takeover</span><span class="chip light">MCP / AI Security</span><span class="chip light">Android APK Secrets</span><span class="chip light">Business Logic</span>
+      </div>
+      <p>Plus the tools of the trade, inside the desktop: Chrome with the fake companies, a Terminal, a Proxy — Traffic Interceptor to pause, edit and replay requests, a Cheat Sheet, and Ask QCL when you&rsquo;re stuck. Difficulty runs Easy (numbered tutorial markers), Medium / Hard (plain-English protocol guide), and Professional (bare page — no markers, no guide).</p>
+
+      <h2>The deal</h2>
+      <p>Every lab ends in a real-style report: what you did, what you saw, proof, and the fix. Points land only when the report would pass triage on a real program. Points show what a bug might pay elsewhere as a Simulated Bounty Value — QCL does not pay cash for points and there is no cash-out. The final task, after Lv 7, is the Capstone: get an actual bounty, on a real program, in scope, with permission.</p>
+
+      <div class="cta-row">
+        <a class="btn" href="#signup-window">Create your account →</a>
+        <button class="btn amber" type="button" id="trialBtnTop">Start free trial — 2 lessons free</button>
+        <a class="btn ghost" href="index.html">Enter Academy →</a>
+      </div>
+      <p class="muted" style="margin-top:10px">Free trial first, then subscribe to unlock everything. The subscription price is to be set — there is no checkout on this page yet.</p>
+    </div>
+  </section>
+
+  <!-- SIGN-UP WINDOW -->
+  <section class="win" id="signup-window" aria-label="Sign up">
+    <div class="win-title"><span class="dots">● ● ●</span><span class="tt">Sign Up — create_account.exe</span><span class="x" aria-hidden="true">×</span></div>
+    <div class="win-body">
+      <h2 style="margin-top:0">Create your QCL account</h2>
+      <p>One account, saved on this device. No card needed to start — the free trial is 2 lessons.</p>
+      <div class="msg ok" id="accountMsg" role="status"></div>
+      <form id="signupForm" novalidate>
+        <div class="field">
+          <label for="suName">Name</label>
+          <input id="suName" name="name" type="text" autocomplete="name" placeholder="Your name" required />
+        </div>
+        <div class="field">
+          <label for="suEmail">Email</label>
+          <input id="suEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+          <div class="hint">Used only to identify your account on this device.</div>
+        </div>
+        <div class="field">
+          <label for="suPass">Password</label>
+          <input id="suPass" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required />
+          <div class="hint">Your password is not stored in this sign-up. Keep it somewhere safe — this page saves only your name and email on this device.</div>
+        </div>
+        <div class="cta-row">
+          <button class="btn blue" type="submit">Create account</button>
+          <button class="btn ghost" type="button" id="signOutBtn" hidden>Sign out / clear account</button>
+        </div>
+      </form>
+      <div class="statusbox" id="accountStatus">account: not signed in
+trial: not started — 2 free lessons waiting (Lab 00 + Lab 01)</div>
+    </div>
+  </section>
+
+  <!-- TRIAL WINDOW -->
+  <section class="win" id="trial-window" aria-label="Free trial">
+    <div class="win-title"><span class="dots">● ● ●</span><span class="tt">Free Trial — 2 lessons free</span><span class="x" aria-hidden="true">×</span></div>
+    <div class="win-body">
+      <h2 style="margin-top:0">Start free trial — 2 lessons free</h2>
+      <p>Your trial unlocks <b>Lab 00 — Recon</b> and <b>Lab 01 — Broken Access Control at Scale</b>. That&rsquo;s the real first two lessons, not a demo. The other 13 labs stay locked until you subscribe.</p>
+      <div class="msg info" id="trialMsg" role="status"></div>
+      <div class="cta-row">
+        <button class="btn amber" type="button" id="trialBtn">Start free trial — 2 lessons free</button>
+        <a class="btn" href="index.html" id="enterBtn">Enter Academy →</a>
+        <button class="btn ghost" type="button" id="resetTrialBtn" hidden>Reset trial</button>
+      </div>
+      <div class="statusbox" id="trialStatus">trial: not started
+unlocked: none yet
+locked: Lab 02 – Lab 14 (13 labs)</div>
+      <p class="muted">Your trial is saved on this device, so it&rsquo;s still there when you come back. No card, no charge — the trial is free.</p>
+    </div>
+  </section>
+
+  <!-- LABS WINDOW -->
+  <section class="win" id="labs-window" aria-label="Lab list">
+    <div class="win-title"><span class="dots">● ● ●</span><span class="tt">Lab List — labs_00-14.txt</span><span class="x" aria-hidden="true">×</span></div>
+    <div class="win-body">
+      <h2 style="margin-top:0">Lab 00 – Lab 14 · 11,100 pts</h2>
+      <p>One engagement, fourteen companies. Lab 00 Recon first — you don&rsquo;t get the endpoint handed to you, you discover it. <span id="labNote">Start the free trial to unlock Lab 00 + Lab 01.</span></p>
+      <div class="lablist" id="labList"></div>
+      <p class="muted" style="margin-top:12px">Levels: Lv 1 Newcomer (0 pts) · Lv 2 Explorer (1,000) · Lv 3 Operator (2,800) · Lv 4 Hunter (4,500) · Lv 5 Breaker (6,300) · Lv 6 Specialist (8,300) · Lv 7 Bounty Ready (10,300 pts + Capstone plan). The Lab 15 Capstone is the final real-world task — get an actual bounty — and is not counted in the 11,100 pts.</p>
+      <div class="levels" aria-label="Levels">
+        <div class="level"><b>Lv 1</b>Newcomer</div><div class="level"><b>Lv 2</b>Explorer</div><div class="level"><b>Lv 3</b>Operator</div><div class="level"><b>Lv 4</b>Hunter</div><div class="level"><b>Lv 5</b>Breaker</div><div class="level"><b>Lv 6</b>Specialist</div><div class="level"><b>Lv 7</b>Bounty Ready</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUBSCRIBE WINDOW -->
+  <section class="win" id="subscribe-window" aria-label="Subscribe">
+    <div class="win-title"><span class="dots">● ● ●</span><span class="tt">Subscribe — unlock_all_lessons.exe</span><span class="x" aria-hidden="true">×</span></div>
+    <div class="win-body">
+      <h2 style="margin-top:0">Subscribe to unlock all lessons</h2>
+      <p>Subscription unlocks Lab 02 – Lab 14, all 15 labs, all difficulties, and the Capstone path.</p>
+      <div class="msg warn show">Subscription is not wired up yet — there is no checkout and no price set on this page. The free trial is the way in for now: Lab 00 + Lab 01, free, no card.</div>
+      <p><b>Price:</b> to be set. When it&rsquo;s set, it will be shown here before you pay anything — no surprise charge.</p>
+      <div class="cta-row">
+        <button class="btn amber" type="button" id="subscribeBtn">Subscribe to unlock all lessons</button>
+        <button class="btn ghost" type="button" id="trialBtn2">Start the free trial instead</button>
+      </div>
+      <div class="msg info" id="subscribeMsg" role="status"></div>
+      <h2>Rules of Engagement — read first</h2>
+      <ol class="rules">
+        <li><b>Authorized &amp; in scope, or don&rsquo;t touch it.</b> Only test the lab, or a real program that gave you written permission. No permission = no testing.</li>
+        <li><b>Never take or break real data.</b> No stealing, no deleting, no crashing sites, no getting into real people&rsquo;s accounts. Prove the bug with the minimum — then stop.</li>
+        <li><b>Responsible disclosure.</b> Report privately first. Give the program time to fix it.</li>
+        <li><b>Safe harbor.</b> Follow the program&rsquo;s rules and you&rsquo;re protected while you test.</li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="taskbar">
+    <button class="start" type="button" onclick="document.getElementById('signup-window').scrollIntoView({behavior:'smooth'})">▣ Start</button>
+    <span>📝 Sign Up</span><span>🎓 Free Trial</span><span>🌐 Academy</span>
+    <span style="margin-left:auto">© 2026 Anthony Quinones · QCL Hacking Academy</span>
+  </div>
+  <footer>QCL Hacking Academy — hands-on ethical hacking, practiced like a real engagement. Simulated Bounty Value is an estimate only — no cash-out.</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var ACCOUNT_KEY = "qcl-account-v1";
+  var TRIAL_KEY = "qcl-trial-v1";
+  var TRIAL_LESSONS = ["00","01"];
+
+  var LABS = [
+    {id:"00", company:"Recon", title:"Find It Before You Hack It", desc:"robots.txt, JavaScript route-mining, parameter fuzzing — map what the UI never shows.", pts:300},
+    {id:"01", company:"VaultChain", title:"Broken Access Control at Scale", desc:"Enumerate wallets, prove horizontal privilege escalation across tenants.", pts:500},
+    {id:"02", company:"NorthCare", title:"JWT — alg:none, Weak Secret & kid Traversal", desc:"Forge the token — learn how verifiers differ across API versions.", pts:800},
+    {id:"03", company:"CloudBox", title:"SSRF → Cloud Metadata", desc:"Abuse a URL fetcher, bypass a naive blocklist, steal a metadata token.", pts:1000},
+    {id:"04", company:"ShopNorth", title:"Stored XSS → Session Impact", desc:"Plant a payload in a review that fires for every visitor.", pts:600},
+    {id:"05", company:"SwiftRide", title:"Android APK — Hardcoded Secrets", desc:"Pull the Android build apart, find the live API key, prove what it unlocks.", pts:700},
+    {id:"06", company:"Meridian Bank", title:"Business Logic — Checkout Abuse", desc:"Negative quantities, stacked coupons, a price the server never re-checks.", pts:650},
+    {id:"07", company:"HarborStay", title:"Hotel Reservations — Read → Write BOLA", desc:"Booking references that just count up. Read strangers' stays, then modify them.", pts:750},
+    {id:"08", company:"ShopNorth", title:"SQL Injection — Error-Based + Blind", desc:"Break the order search with a quote, extract with UNION, then go blind.", pts:800},
+    {id:"09", company:"Nexus AI", title:"MCP Server — Rebinding → Tool Abuse → Sandbox Escape", desc:"A brand-new bounty class: an MCP server that trusts any webpage that calls it.", pts:900},
+    {id:"10", company:"MailForge", title:"SSTI — Probe → Fingerprint → RCE", desc:"Probe with {{7*7}}, fingerprint the engine, climb the object tree to RCE.", pts:850},
+    {id:"11", company:"PulseFit", title:"GraphQL — Introspection → BOLA → Batching", desc:"Dump the whole schema, read another athlete's data, stuff 100 OTP guesses.", pts:800},
+    {id:"12", company:"Signet", title:"SAML / SSO — Domain Bypass → Signature Stripping → Wrapping", desc:"Break enterprise single sign-on three ways.", pts:850},
+    {id:"13", company:"PassNest", title:"NoSQL Injection — Operator Injection → Reset-Token Type Confusion", desc:"MongoDB query operators straight into database queries — full takeover.", pts:800},
+    {id:"14", company:"Summit Air", title:"Subdomain Takeover — Dangling DNS → Released Cloud IP", desc:"A legacy subdomain still pointing at a released cloud IP — claim it for $3.", pts:800}
+  ];
+
+  function read(key){ try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+  function write(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); return true; }catch(e){ return false; } }
+  function clear(key){ try{ localStorage.removeItem(key); }catch(e){} }
+  function show(el, text, kind){ el.textContent = text; el.className = "msg show " + (kind || "info"); }
+  function $(id){ return document.getElementById(id); }
+
+  function renderLabs(){
+    var trial = read(TRIAL_KEY);
+    var unlocked = trial ? trial.unlocked || [] : [];
+    var list = $("labList"); list.innerHTML = "";
+    LABS.forEach(function(lab){
+      var isFree = unlocked.indexOf(lab.id) !== -1;
+      var row = document.createElement("div");
+      row.className = "lab" + (isFree ? "" : " locked");
+      var badge = isFree
+        ? '<span class="free">FREE TRIAL</span>'
+        : '<span class="lock">🔒 SUBSCRIBE</span>';
+      row.innerHTML = '<span class="no">LAB ' + lab.id + '</span>' +
+        '<div><div class="t">' + lab.company + ' — ' + lab.title + '</div>' +
+        '<div class="d">' + lab.desc + '</div></div>' +
+        '<span class="pts">' + lab.pts + ' pts</span>' + badge;
+      list.appendChild(row);
+    });
+    $("labNote").textContent = trial
+      ? "Trial active — Lab 00 + Lab 01 unlocked. Subscribe to unlock Lab 02 – Lab 14."
+      : "Start the free trial to unlock Lab 00 + Lab 01.";
+  }
+
+  function renderState(){
+    var account = read(ACCOUNT_KEY);
+    var trial = read(TRIAL_KEY);
+    var name = account ? account.name : null;
+    $("accountStatus").textContent =
+      "account: " + (account ? "signed in as " + account.name + " (" + account.email + "), created " + account.createdAt : "not signed in") + "\n" +
+      "trial: " + (trial ? "active since " + trial.startedAt + " — 2 free lessons (Lab 00 + Lab 01)" : "not started — 2 free lessons waiting (Lab 00 + Lab 01)") + "\n" +
+      "storage: qcl-account-v1" + (account ? " ✓" : " (empty)") + " · qcl-trial-v1" + (trial ? " ✓" : " (empty)");
+    $("trialStatus").textContent =
+      "trial: " + (trial ? "ACTIVE — started " + trial.startedAt : "not started") + "\n" +
+      "unlocked: " + (trial ? "Lab 00 Recon, Lab 01 VaultChain" : "none yet") + "\n" +
+      "locked: " + (trial ? "Lab 02 – Lab 14 (13 labs)" : "Lab 00 – Lab 14 (15 labs)") + "\n" +
+      (name ? "signed in as: " + name : "not signed in — create an account above, or start the trial below");
+    $("trialChip").textContent = trial ? "TRIAL ACTIVE · 2/2 FREE" : "2 FREE LESSONS";
+    $("signOutBtn").hidden = !account;
+    $("resetTrialBtn").hidden = !trial;
+    var tb = $("trialBtn");
+    tb.textContent = trial ? "✓ Free trial active — Lab 00 + Lab 01 unlocked" : "Start free trial — 2 lessons free";
+    tb.disabled = !!trial;
+    $("trialBtnTop").textContent = trial ? "✓ Free trial active" : "Start free trial — 2 lessons free";
+    $("trialBtnTop").disabled = !!trial;
+    renderLabs();
+  }
+
+  function startTrial(){
+    if (read(TRIAL_KEY)) { renderState(); return; }
+    var trial = { status:"trial", startedAt:new Date().toISOString(), freeLessons:2,
+      lessons:["Lab 00","Lab 01"], unlocked:TRIAL_LESSONS.slice() };
+    write(TRIAL_KEY, trial);
+    show($("trialMsg"), "Trial started — Lab 00 Recon and Lab 01 VaultChain are unlocked. Enter the Academy and start Lab 00. Lab 02 – Lab 14 stay locked until you subscribe.", "ok");
+    renderState();
+    document.getElementById("trial-window").scrollIntoView({behavior:"smooth"});
+  }
+
+  $("trialBtn").addEventListener("click", startTrial);
+  $("trialBtnTop").addEventListener("click", startTrial);
+  $("trialBtn2").addEventListener("click", startTrial);
+
+  $("signupForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var name = $("suName").value.trim();
+    var email = $("suEmail").value.trim();
+    var pass = $("suPass").value;
+    var msg = $("accountMsg");
+    if (name.length < 2) { show(msg, "Enter your name.", "warn"); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { show(msg, "Enter a valid email address.", "warn"); return; }
+    if (pass.length < 8) { show(msg, "Password needs at least 8 characters.", "warn"); return; }
+    // Password is intentionally NOT stored. Only name + email go to localStorage.
+    var account = { name:name, email:email, createdAt:new Date().toISOString(), source:"signup.html" };
+    write(ACCOUNT_KEY, account);
+    show(msg, "Account created — welcome, " + name + ". Your account is saved on this device. Now start your free trial (Lab 00 + Lab 01) below.", "ok");
+    renderState();
+  });
+
+  $("signOutBtn").addEventListener("click", function(){
+    clear(ACCOUNT_KEY);
+    show($("accountMsg"), "Account cleared from this device.", "info");
+    renderState();
+  });
+
+  $("resetTrialBtn").addEventListener("click", function(){
+    clear(TRIAL_KEY);
+    show($("trialMsg"), "Trial reset. Lab 00 + Lab 01 are locked again — start the trial to unlock them.", "info");
+    renderState();
+  });
+
+  $("subscribeBtn").addEventListener("click", function(){
+    show($("subscribeMsg"), "Subscription is not wired up yet — no checkout, no price set. Start the free trial (Lab 00 + Lab 01, free, no card) and the subscribe step will appear here once the price is set.", "warn");
+  });
+
+  renderState();
+})();
+</script>
+</body>
+</html>
